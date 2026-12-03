@@ -10,18 +10,17 @@
     <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="8">
+                <SearchBar Placeholder="Search name, phone, or email" Text="{Binding SearchText}" />
                 <Entry Placeholder="Name" Text="{Binding Name}" />
-                <Entry Placeholder="Primary phone" Keyboard="Numeric" Text="{Binding Phone}" />
-                <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
 
-                <Label Text="Additional phone numbers" IsVisible="{Binding HasSelectedContact}" />
-
-                <HorizontalStackLayout Spacing="8" IsVisible="{Binding HasSelectedContact}">
-                    <Entry Placeholder="Add another phone" Keyboard="Numeric" Text="{Binding PhoneDraft}" HorizontalOptions="FillAndExpand" />
-                    <Button Text="Add phone" Command="{Binding AddPhoneNumberCommand}" />
+                <HorizontalStackLayout Spacing="8">
+                    <Entry Placeholder="Phone number" Keyboard="Numeric" MaxLength="10" Text="{Binding PhoneDraft}" HorizontalOptions="Fill" />
+                    <Button Text="Add phone number" Command="{Binding AddPhoneNumberCommand}" />
                 </HorizontalStackLayout>
 
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding PhoneNumbers}" IsVisible="{Binding HasSelectedContact}" Spacing="4">
+                <Label Text="{Binding PhoneWarning}" TextColor="Red" FontSize="12" IsVisible="{Binding HasPhoneWarning}" />
+            
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding PhoneNumbers}" Spacing="4">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:contactPhone">
                             <Grid ColumnDefinitions="*,Auto" Padding="4" ColumnSpacing="8">
@@ -31,6 +30,9 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
+
+                <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
+                <Label Text="{Binding EmailWarning}" TextColor="Red" FontSize="12" IsVisible="{Binding HasEmailWarning}" />
 
                 <HorizontalStackLayout Spacing="8">
                     <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
@@ -42,26 +44,26 @@
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Contacts}" SelectionMode="Single" SelectedItem="{Binding SelectedContact}">
             <CollectionView.EmptyView>
-                <Label Text="No contacts yet." HorizontalOptions="Center" Padding="16" />
+                <Label Text="No matching contacts." HorizontalOptions="Center" Padding="16" />
             </CollectionView.EmptyView>
-<CollectionView.ItemTemplate>
-    <DataTemplate x:DataType="models:PhoneContact">
-        <VerticalStackLayout Padding="8" Spacing="3">
-            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-            <Label Text="{Binding PhoneNumber}" />
 
-            <VerticalStackLayout BindableLayout.ItemsSource="{Binding phone_numbers}" Spacing="2">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:contactPhone">
-                        <Label Text="{Binding number}" />
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:PhoneContact">
+                    <VerticalStackLayout Padding="8" Spacing="3">
+                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
 
-            <Label Text="{Binding Email}" TextColor="Gray" />
-        </VerticalStackLayout>
-    </DataTemplate>
-</CollectionView.ItemTemplate>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding phone_numbers}" Spacing="2">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:contactPhone">
+                                    <Label Text="{Binding number}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Label Text="{Binding Email}" TextColor="Gray" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
         </CollectionView>
     </Grid>
 </ContentPage>
