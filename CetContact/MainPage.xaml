@@ -1,46 +1,67 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="CetContact.MainPage"
              xmlns:models="clr-namespace:CetContact.Models"
              xmlns:vm="clr-namespace:CetContact.ViewModels"
-             x:DataType="vm:ContactViewModel">
+             x:Class="CetContact.MainPage"
+             x:DataType="vm:ContactViewModel"
+             Title="Contacts">
 
-    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="16">
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="8">
+                <Entry Placeholder="Name" Text="{Binding Name}" />
+                <Entry Placeholder="Primary phone" Keyboard="Numeric" Text="{Binding Phone}" />
+                <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
 
-        <!-- Form -->
-        <VerticalStackLayout Grid.Row="0" Spacing="8">
-            <Entry Placeholder="Name" Text="{Binding Name}" />
-            <Entry Placeholder="Phone" Keyboard="Telephone" Text="{Binding Phone}" />
-            <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
+                <Label Text="Additional phone numbers" IsVisible="{Binding HasSelectedContact}" />
 
-            <HorizontalStackLayout Spacing="8">
-                <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
-                <Button Text="Delete" Command="{Binding DeleteCommand}" BackgroundColor="IndianRed" />
-                <Button Text="Clear" Command="{Binding ClearCommand}" BackgroundColor="Gray" />
-            </HorizontalStackLayout>
-        </VerticalStackLayout>
+                <HorizontalStackLayout Spacing="8" IsVisible="{Binding HasSelectedContact}">
+                    <Entry Placeholder="Add another phone" Keyboard="Numeric" Text="{Binding PhoneDraft}" HorizontalOptions="FillAndExpand" />
+                    <Button Text="Add phone" Command="{Binding AddPhoneNumberCommand}" />
+                </HorizontalStackLayout>
 
-        <!-- List -->
-        <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding Contacts}"
-                        SelectionMode="Single"
-                        SelectedItem="{Binding SelectedContact}">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding PhoneNumbers}" IsVisible="{Binding HasSelectedContact}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:contactPhone">
+                            <Grid ColumnDefinitions="*,Auto" Padding="4" ColumnSpacing="8">
+                                <Label Text="{Binding number}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="Remove" FontSize="13" Padding="8,4" HeightRequest="38" MinimumWidthRequest="72" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContactViewModel}}, Path=RemovePhoneNumberCommand}" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
+                    <Button Text="Delete" Command="{Binding DeleteCommand}" BackgroundColor="IndianRed" TextColor="White" />
+                    <Button Text="Clear" Command="{Binding ClearCommand}" BackgroundColor="Gray" TextColor="White" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Contacts}" SelectionMode="Single" SelectedItem="{Binding SelectedContact}">
             <CollectionView.EmptyView>
-                <Label Text="No contacts yet." HorizontalOptions="Center" />
+                <Label Text="No contacts yet." HorizontalOptions="Center" Padding="16" />
             </CollectionView.EmptyView>
+<CollectionView.ItemTemplate>
+    <DataTemplate x:DataType="models:PhoneContact">
+        <VerticalStackLayout Padding="8" Spacing="3">
+            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+            <Label Text="{Binding PhoneNumber}" />
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:PhoneContact">
-                    <VerticalStackLayout Padding="8">
-                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-                        <Label Text="{Binding PhoneNumber}" />
-                        <Label Text="{Binding Email}" TextColor="Gray" />
-                    </VerticalStackLayout>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding phone_numbers}" Spacing="2">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:contactPhone">
+                        <Label Text="{Binding number}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding Email}" TextColor="Gray" />
+        </VerticalStackLayout>
+    </DataTemplate>
+</CollectionView.ItemTemplate>
         </CollectionView>
-
     </Grid>
-
 </ContentPage>
